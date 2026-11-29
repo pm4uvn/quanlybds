@@ -68,7 +68,9 @@ export class SupabaseCollection<T extends { id: string }> {
       .select("*")
       .eq("owner_id", ownerId);
     if (error) {
-      console.error(`[${this.mapper.table}] fetch failed`, error);
+      console.error(
+        `[${this.mapper.table}] fetch failed: ${error.message} (code=${error.code}, details=${error.details}, hint=${error.hint})`
+      );
       this.ready = true;
       this.notify();
       return;

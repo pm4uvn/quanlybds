@@ -394,5 +394,11 @@ begin
     execute format('create policy "owner_insert" on public.%I for insert with check (owner_id = auth.uid())', t);
     execute format('create policy "owner_update" on public.%I for update using (owner_id = auth.uid()) with check (owner_id = auth.uid())', t);
     execute format('create policy "owner_delete" on public.%I for delete using (owner_id = auth.uid())', t);
+
+    -- RLS policies only control which ROWS are visible — Postgres also
+    -- requires table-level privileges for the role itself. Without this,
+    -- every query fails with "permission denied for table ..." (42501)
+    -- even though the policies above are perfectly correct.
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
   end loop;
 end $$;
